@@ -1,5 +1,5 @@
 {
-  "install": "set -e\ncommand -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh\ncommand -v bun >/dev/null || curl -fsSL https://bun.sh/install | sudo env BUN_INSTALL=/usr/local bash\nuv sync\nbun install --frozen-lockfile",
+  "install": "set -e\ncommand -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sudo env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh\nif ! command -v bun >/dev/null; then\n  case \"$(uname -m)\" in x86_64) t=x64 ;; aarch64|arm64) t=aarch64 ;; *) echo \"unsupported arch $(uname -m)\"; exit 1 ;; esac\n  tmp=$(mktemp -d)\n  curl -fsSL -o \"$tmp/bun.zip\" \"https://github.com/oven-sh/bun/releases/latest/download/bun-linux-$t.zip\"\n  unzip -q \"$tmp/bun.zip\" -d \"$tmp\"\n  sudo install -m 755 \"$tmp/bun-linux-$t/bun\" /usr/local/bin/bun\n  sudo ln -sf /usr/local/bin/bun /usr/local/bin/bunx\n  rm -rf \"$tmp\"\nfi\nuv sync\nbun install --frozen-lockfile",
   "start": "set -e\ndocker compose up -d --wait db mailpit\ncd backend && uv run bash scripts/prestart.sh",
   "terminals": [
     { "name": "backend", "command": "cd backend && uv run fastapi dev", "description": "FastAPI backend on :8000" },
